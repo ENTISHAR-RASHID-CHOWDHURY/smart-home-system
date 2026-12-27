@@ -1,0 +1,46 @@
+# Flutter / Dart
+**/.dart_tool/
+**/.packages
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+
+# Android
+**/.gradle/
+**/local.properties
+**/.cxx/
+**/captures/
+**/*.keystore
+**/*.jks
+**/key.properties
+**/google-services.json
+
+# IDE
+**/.idea/
+**/*.iml
+.vscode/
+
+# Firmware secrets and caches
+**/firmware/pico_w/config.py
+**/firmware/pico_w/automation_cache.json
+**/__pycache__/
+**/*.pyc
+
+# Firebase leftovers
+**/node_modules/
+**/.firebase/
+**/firebase-debug.log
+**/firebase-debug.*.log
+**/*-service-account*.json
+**/.firebaserc
+
+# Local verification artifacts and crash logs
+**/tmp-verify/
+**/hs_err_pid*.log
+
+# Secrets
+**/.env
+**/.env.*
+!**/.env.example

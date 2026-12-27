@@ -1,0 +1,98 @@
+# Copy this file to config.py on the Pico W and fill in the values
+# from the SmartSense Home provisioning screen. Do not commit config.py.
+
+WIFI_SSID = ""
+WIFI_PASSWORD = ""
+
+SYNC_URL = ""
+COMMANDS_URL = ""
+HOME_ID = ""
+DEVICE_ID = ""
+DEVICE_KEY = ""
+SUPABASE_ANON_KEY = ""
+
+# Turn on only the sensors that are wired. Others are reported as not_installed.
+SENSORS = {
+    "ds18b20": True,
+    "tmp36": True,
+    "dht11": True,
+    "bh1750": True,
+    "ldr": True,
+    "sht40": True,
+    "pir": True,
+    "mq2": False,
+}
+
+# lux = LDR_A * (adc_count / 65535) ** LDR_B
+# Leave calibration off until these constants are measured for the installed divider.
+LDR_CALIBRATED = False
+LDR_A = 900.0
+LDR_B = -1.4
+
+# Raw ADC alert only. This is not a gas concentration.
+MQ2_ALERT_RAW = None
+# Optional ppm estimate, used only when both the flag and constants are set.
+MQ2_CALIBRATED = False
+MQ2_PPM_A = 100.0
+MQ2_PPM_B = -1.5
+
+BH1750_ADDRESS = 0x23
+SHT40_ADDRESS = 0x44
+OLED_ADDRESS = 0x3C
+OLED_INSTALLED = True
+
+# Handout pin plan. Fan, LED, and buzzer pins are logic-level outputs for a driver module.
+PIN_I2C_SDA = 4
+PIN_I2C_SCL = 5
+PIN_MODE_BUTTON = 12
+PIN_PIR = 13
+PIN_DS18B20 = 14
+PIN_DHT11 = 15
+PIN_FAN = 16
+PIN_LED = 18
+PIN_BUZZER = 20
+PIN_SERVO = 22
+PIN_TMP36 = 26
+PIN_LDR = 27
+PIN_MQ2 = 28
+
+# Demo door. Leave SERVO_INSTALLED off until the SG90 is wired to GP22 and 5V.
+SERVO_INSTALLED = False
+SERVO_CLOSED_US = 500
+SERVO_OPEN_US = 2400
+DOOR_OPEN_MS = 5000
+# App open stays until the owner closes it. This is the forgotten-open safety close.
+DOOR_SAFETY_MS = 60000
+
+# Optional keypad lock. GP22 is reserved for the servo, so keypad columns avoid that pin.
+KEYPAD_INSTALLED = False
+PIN_LOCK = 17
+PIN_KEYPAD_ROWS = (6, 7, 8, 9)
+PIN_KEYPAD_COLS = (2, 3, 10, 11)
+
+# Inverse-variance fusion uses weight = 1 / sigma^2.
+FUSION_SIGMA = {
+    "temperature": {"ds18b20": 0.3, "tmp36": 0.8, "dht11": 0.6},
+    "light": {"bh1750": 8.0, "ldr": 20.0},
+    "humidity": {"dht11": 5.0, "sht40": 2.0},
+}
+FUSION_WEIGHTS = {
+    "temperature": {"ds18b20": 0.5, "tmp36": 0.2, "dht11": 0.3},
+    "light": {"bh1750": 0.7, "ldr": 0.3},
+    "humidity": {"dht11": 0.4, "sht40": 0.6},
+}
+# x = a * raw + b, fitted against the SHT40 or BH1750 after calibration.
+CALIBRATION = {
+    "ds18b20": {"a": 1.0, "b": 0.0},
+    "tmp36": {"a": 1.0, "b": 0.0},
+    "dht11": {"a": 1.0, "b": 0.0},
+    "bh1750": {"a": 1.0, "b": 0.0},
+    "ldr": {"a": 1.0, "b": 0.0},
+}
+
+SYNC_PERIOD_S = 5
+COMMAND_PERIOD_S = 1
+LOOP_PERIOD_S = 2
+WIFI_TIMEOUT_S = 20
+WATCHDOG_MS = 8000
+FIRMWARE_VERSION = "1.2.0"

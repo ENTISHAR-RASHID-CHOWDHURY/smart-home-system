@@ -1,0 +1,16 @@
+{
+  "name": "smartsense-home-functions",
+  "private": true,
+  "description": "SmartSense Home device sync, authorization, and invitation functions.",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^6.6.0"
+  }
+}

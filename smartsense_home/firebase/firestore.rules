@@ -1,0 +1,129 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(homeId) {
+      return /databases/$(database)/documents/homes/$(homeId)/members/$(request.auth.uid);
+    }
+
+    function memberDoc(homeId) {
+      return get(memberPath(homeId));
+    }
+
+    function isActiveMember(homeId) {
+      return signedIn()
+        && exists(memberPath(homeId))
+        && memberDoc(homeId).data.status == 'active';
+    }
+
+    function roleOf(homeId) {
+      return memberDoc(homeId).data.role;
+    }
+
+    function canManageUsers(homeId) {
+      return isActiveMember(homeId) && roleOf(homeId) in ['owner', 'admin'];
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt', 'notificationPrefs'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() < 80
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.notificationPrefs is map
+        && request.resource.data.notificationPrefs.size() < 20;
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'notificationPrefs', 'fcmToken'])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName'])
+          || (
+            request.resource.data.displayName is string
+            && request.resource.data.displayName.size() > 0
+            && request.resource.data.displayName.size() < 80
+          )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['fcmToken'])
+          || (
+            request.resource.data.fcmToken is string
+            && request.resource.data.fcmToken.size() > 0
+            && request.resource.data.fcmToken.size() < 4096
+          )
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['notificationPrefs'])
+          || (
+            request.resource.data.notificationPrefs is map
+            && request.resource.data.notificationPrefs.size() < 20
+          )
+        );
+
+      allow delete: if false;
+
+      match /access/{docId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    match /homes/{homeId} {
+      allow read: if isActiveMember(homeId);
+      allow create, update, delete: if false;
+
+      match /members/{memberId} {
+        allow read: if canManageUsers(homeId);
+        allow write: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read: if isActiveMember(homeId);
+        allow write: if false;
+
+        match /state/{docId} {
+          allow read: if isActiveMember(homeId);
+          allow write: if false;
+        }
+
+        match /secrets/{docId} {
+          allow read, write: if false;
+        }
+      }
+
+      match /commands/{commandId} {
+        allow read: if isActiveMember(homeId);
+        allow write: if false;
+      }
+
+      match /automation/{docId} {
+        allow read: if isActiveMember(homeId);
+        allow write: if false;
+      }
+
+      match /readings/{readingId} {
+        allow read: if isActiveMember(homeId);
+        allow write: if false;
+      }
+
+      match /rollups/{rollupId} {
+        allow read: if isActiveMember(homeId);
+        allow write: if false;
+      }
+
+      match /invitations/{inviteId} {
+        allow read: if canManageUsers(homeId);
+        allow write: if false;
+      }
+    }
+  }
+}
